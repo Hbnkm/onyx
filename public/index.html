@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b0e">
+  <title>Onyx — a quieter way to browse</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="browser" id="browser">
+      <div class="tab-row"><a class="brand-mark" href="/" aria-label="Onyx home"><span class="diamond">◈</span></a><div class="tabs" id="tabs"></div><button class="icon-button add-tab" id="addTab" title="New tab" aria-label="New tab">＋</button><div class="window-actions"><span></span><span></span><span></span></div></div>
+      <div class="nav-row" id="navRow"><div class="nav-controls"><button class="icon-button" id="back" aria-label="Back">←</button><button class="icon-button" id="forward" aria-label="Forward">→</button><button class="icon-button" id="refresh" aria-label="Refresh">↻</button></div><form class="address" id="addressForm"><span class="lock">♧</span><input id="addressInput" placeholder="Search or enter address" autocomplete="off" aria-label="Address bar"><span class="address-end">↗</span></form><button class="icon-button console" id="console" title="Open developer console">⌘</button><button class="icon-button collapse" id="collapse" title="Collapse navigation">⌃</button></div>
+    </header>
+    <button class="expand" id="expand" title="Expand navigation">⌄</button>
+    <main>
+      <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+      <div class="content">
+        <div class="eyebrow"><span class="status-dot"></span> YOUR SPACE TO EXPLORE <span class="eyebrow-line"></span></div>
+        <div class="hero-logo"><div class="logo-orbit"><div class="logo-gem"><span>◈</span></div></div></div>
+        <h1>Find your <em>flow.</em></h1><p class="subtitle">A little more space. A lot more internet.</p>
+        <form class="search" id="searchForm"><span class="search-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg></span><input id="searchInput" placeholder="Search the web or enter a URL" autocomplete="off" aria-label="Search the web or enter a URL"><span class="key-hint">⌘ <span>K</span></span><button type="submit" aria-label="Go">↗</button></form>
+        <div class="search-note"><span class="sparkle">✳</span> YOUR CORNER OF THE INTERNET <span class="note-separator">·</span> POWERED BY DUCKDUCKGO</div>
+        <section class="shortcuts"><div class="section-heading"><div><span class="section-index">01 / QUICK ACCESS</span><h2>Pick up somewhere.</h2></div><span class="section-caption">A FEW PLACES TO START <span>↗</span></span></div><div class="shortcut-grid" id="shortcuts"></div></section>
+      </div>
+    </main>
+    <footer><div><span class="footer-gem">◈</span> ONYX <span class="footer-sep">/</span> <span class="footer-muted">BROWSE DIFFERENTLY</span></div><div class="footer-right"><span class="status-dot"></span> READY TO EXPLORE <span class="footer-sep">·</span> <span class="footer-muted">EST. 2025</span></div></footer>
+  </div>
+  <script src="/app.js"></script>
+</body></html>
