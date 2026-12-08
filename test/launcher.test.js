@@ -17,16 +17,11 @@ test('HTTP requests work without Wisp, even with a configured unreachable Wisp',
     assert.equal(count, 2);
   } finally { globalThis.fetch = original; }
 });
-test('service worker bootstraps direct navigations and uses the handed-off mux port', async () => {
-  const listeners = {}, fakeUv = { bareClient: { worker: { channel: {} } }, route: () => true, fetch: async () => new Response('proxied') };
+test('service worker intercepts navigations without a page MessagePort', async () => {
+  const listeners = {}, fakeUv = { bareClient: {}, route: () => true, fetch: async () => new Response('proxied') };
   const self = { addEventListener(name, fn) { listeners[name] = fn; }, skipWaiting() {}, clients: { claim() {} } };
   vm.runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), { self, importScripts() {}, UVServiceWorker: function () { return fakeUv; }, Response, fetch: async path => new Response('bootstrap:' + path) });
   let result;
-  listeners.fetch({ request: { mode: 'navigate' }, respondWith(promise) { result = promise; } });
-  assert.equal(await (await result).text(), 'bootstrap:/bootstrap.html');
-  const port = {}, ack = { postMessage(data) { this.message = data; }, close() {} };
-  listeners.message({ data: { type: 'onyx-connect' }, ports: [port, ack] });
-  assert.equal(fakeUv.bareClient.worker.port, port); assert.equal(ack.message.ok, true);
-  listeners.fetch({ request: { mode: 'navigate' }, respondWith(promise) { result = promise; } });
+  listeners.fetch({ request: { mode: 'navigate', method: 'GET', destination: '', headers: new Headers() }, respondWith(promise) { result = promise; }, waitUntil() {} });
   assert.equal(await (await result).text(), 'proxied');
 });

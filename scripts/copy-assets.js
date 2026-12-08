@@ -32,6 +32,7 @@ function replaceOnce(old, replacement) {
   if (sw.split(old).length !== 2) throw new Error('Unsupported Ultraviolet service worker bundle');
   sw = sw.replace(old, replacement);
 }
+replaceOnce('this.bareClient=new h.BareClient', 'this.bareClient=new self.OnyxWorkerTransport');
 replaceOnce('redirect:o.redirect', 'redirect:"manual"');
 replaceOnce('o.headers["user-agent"]=navigator.userAgent,x&&(o.headers.cookie=x)', 'delete o.headers.cookie,o.headers["user-agent"]=navigator.userAgent,x&&(o.headers.cookie=x)');
 replaceOnce('Promise.resolve(t.cookie.setCookies(r.headers["set-cookie"],w,t.meta)).then(()=>{self.clients.matchAll().then(function(i){i.forEach(function(n){n.postMessage({msg:"updateCookies",url:t.meta.url.href})})})})', 'await t.cookie.setCookies(r.headers["set-cookie"],w,t.meta),f.splice(0,f.length,...await t.cookie.getCookies(w)),self.clients.matchAll().then(function(i){i.forEach(function(n){n.postMessage({msg:"updateCookies",url:t.meta.url.href})})})');

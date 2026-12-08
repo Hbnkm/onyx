@@ -1,4 +1,5 @@
 import { prepareHeaders } from './headers.mjs';
+import './request-core.js';
 
 // HTTP is independent of Epoxy: a broken or unreachable Wisp endpoint must
 // never block ordinary proxy fetches. Epoxy is loaded only for WebSockets.
@@ -7,21 +8,7 @@ export default class OnyxTransport {
   async init() { this.ready = true; }
   meta() { return {}; }
   async request(remote, method, body, headers, signal) {
-    // Bare-Mux transfers Request.body as a stream; browser streaming uploads
-    // can fail on HTTP/1.1. Buffer it without decoding so JSON and binary bytes
-    // reach the server intact (large uploads are subject to memory limits).
-    if (body instanceof ReadableStream) body = await new Response(body).arrayBuffer();
-    else if (body instanceof Blob) body = await body.arrayBuffer();
-    const upstreamHeaders = prepareHeaders(remote, headers);
-    const response = await fetch(this.bare, {
-      method, body: ['GET', 'HEAD'].includes(method) ? undefined : body, signal,
-      headers: { 'x-bare-url': remote.href, 'x-bare-headers': JSON.stringify(upstreamHeaders) },
-    });
-    if (!response.ok) throw new Error(`Bare endpoint returned ${response.status}: ${await response.text()}`);
-    const status = Number(response.headers.get('x-bare-status'));
-    const raw = response.headers.get('x-bare-headers');
-    if (!status || !raw) throw new Error('Invalid Bare v3 response');
-    return { body: response.body, status, statusText: response.headers.get('x-bare-status-text') || '', headers: JSON.parse(raw) };
+    return globalThis.OnyxRequest.request(this.bare, remote, method, body, prepareHeaders(remote, headers), signal);
   }
   connect(url, protocols, headers, onopen, onmessage, onclose, onerror) {
     if (!this.wisp) { queueMicrotask(() => onerror('WebSockets require a configured Wisp server.')); return [() => {}, () => {}]; }
