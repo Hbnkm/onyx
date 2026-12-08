@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm run build",
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Service-Worker-Allowed", "value": "/" }, { "key": "Cache-Control", "value": "no-cache" }, { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
+    { "source": "/onyx.config.js", "headers": [{ "key": "Service-Worker-Allowed", "value": "/" }, { "key": "Cache-Control", "value": "no-cache" }, { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
+    { "source": "/uv/:path*", "headers": [{ "key": "Service-Worker-Allowed", "value": "/" }, { "key": "Cache-Control", "value": "no-cache" }, { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
+    { "source": "/baremux/:path*", "headers": [{ "key": "Service-Worker-Allowed", "value": "/" }, { "key": "Cache-Control", "value": "no-cache" }, { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
+    { "source": "/epoxy/index.mjs", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
+    { "source": "/epoxy/epoxy.wasm", "headers": [{ "key": "Content-Type", "value": "application/wasm" }] }
+  ],
+  "rewrites": [{ "source": "/service/:path*", "destination": "/index.html" }]
+}
