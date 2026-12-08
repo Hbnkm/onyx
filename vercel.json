@@ -8,5 +8,5 @@
     { "source": "/epoxy/index.mjs", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }] },
     { "source": "/epoxy/epoxy.wasm", "headers": [{ "key": "Content-Type", "value": "application/wasm" }] }
   ],
-  "rewrites": [{ "source": "/service/:path*", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/service/:path*", "destination": "/bootstrap.html" }]
 }
