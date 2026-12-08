@@ -8,7 +8,7 @@ test('build ships required browser bundles and valid WASM', () => {
 });
 test('deployment routes only proxied pages and uses no-cache for worker and config', () => {
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url)));
-  assert.deepEqual(config.rewrites, [{ source: '/service/:path*', destination: '/index.html' }]);
+  assert.deepEqual(config.rewrites, [{ source: '/service/:path*', destination: '/bootstrap.html' }]);
   for (const source of ['/sw.js', '/onyx.config.js']) {
     const headers = config.headers.find(item => item.source === source).headers;
     assert.ok(headers.some(header => header.key === 'Cache-Control' && header.value === 'no-cache'));

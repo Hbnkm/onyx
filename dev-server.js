@@ -13,7 +13,7 @@ http.createServer(async (req, res) => {
       const response = await (url.pathname === '/api/bare' ? bareHandler : proxyHandler)(request); res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) { const reader = response.body.getReader(); while (true) { const { done, value } = await reader.read(); if (done) break; res.write(value); } } res.end(); return;
     }
-    const name = url.pathname === '/' || url.pathname.startsWith('/service/') ? '/index.html' : url.pathname;
+    const name = url.pathname === '/' ? '/index.html' : url.pathname.startsWith('/service/') ? '/bootstrap.html' : url.pathname;
     const file = resolve(root, '.' + decodeURIComponent(name));
     if (!file.startsWith(root + '/')) throw new Error('Invalid path');
     const content = await readFile(file);

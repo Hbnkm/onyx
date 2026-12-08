@@ -64,7 +64,7 @@ test('live transport uses persisted configuration and applies saved/reset settin
   w.ONYX_CONFIG = { wisp: 'wss://default.example/' };
   w.localStorage.setItem('onyx-settings-v1', JSON.stringify({ wisp: 'wss://saved.example/', engine: 'bing', disguise: 'onyx' }));
   w.SharedWorker = class {};
-  w.BareMux = { BareMuxConnection: class { constructor(path) { assert.equal(path, '/baremux/worker.js'); } async setTransport(path, [options]) { calls.push({ path, ...options }); } } };
+  w.BareMux = { BareMuxConnection: class { constructor(path) { assert.equal(path, '/baremux/worker.js'); } async setTransport(path, [options]) { calls.push({ path, ...options }); } async getTransport() { return '/baremux/onyx-transport.mjs'; } } };
   w.eval(readFileSync(new URL('../public/transport.js', import.meta.url), 'utf8'));
   w.eval(script);
   await w.OnyxTransportManager.ready();
@@ -79,7 +79,7 @@ test('transport serializes rapid updates, allowing the latest value to win', asy
   const dom = new JSDOM('', { url: 'https://onyx.test/', runScripts: 'outside-only' });
   const w = dom.window; const calls = []; let release;
   w.SharedWorker = class {};
-  w.BareMux = { BareMuxConnection: class { async setTransport(path, [opts]) { calls.push(opts.wisp); if (calls.length === 1) await new Promise(resolve => { release = resolve; }); } } };
+  w.BareMux = { BareMuxConnection: class { async setTransport(path, [opts]) { calls.push(opts.wisp); if (calls.length === 1) await new Promise(resolve => { release = resolve; }); } async getTransport() { return '/baremux/onyx-transport.mjs'; } } };
   w.eval(readFileSync(new URL('../public/transport.js', import.meta.url), 'utf8'));
   const first = w.OnyxTransportManager.apply('wss://first/');
   await new Promise(resolve => setImmediate(resolve));

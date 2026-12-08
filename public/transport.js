@@ -17,7 +17,9 @@
     const update = queue.catch(() => {}).then(async () => {
       // If edits arrive faster than the worker can update, skip stale values.
       if (requested !== generation) return;
-      await getConnection().setTransport('/baremux/onyx-transport.mjs', [{ bare: location.origin + '/api/bare', wisp }]);
+      const mux = getConnection();
+      await mux.setTransport('/baremux/onyx-transport.mjs', [{ bare: location.origin + '/api/bare', wisp }]);
+      if (await mux.getTransport() !== '/baremux/onyx-transport.mjs') throw new Error('Bare-Mux did not activate the Onyx transport.');
       if (requested === generation) lastError = null;
     });
     queue = update.catch(error => { if (requested === generation) lastError = error; });
