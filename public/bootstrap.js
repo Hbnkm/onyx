@@ -4,7 +4,8 @@
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('onyx-settings-v1')) || {}; } catch {}
     let wisp = typeof saved.wisp === 'string' ? saved.wisp : window.ONYX_CONFIG.wisp || '';
     try { if (wisp) { const parsed = new URL(wisp); if (!['ws:', 'wss:'].includes(parsed.protocol) || (location.protocol === 'https:' && parsed.protocol !== 'wss:') || parsed.username || parsed.password || parsed.hash) wisp = ''; } } catch { wisp = ''; }
-    await OnyxTransportManager.apply(wisp);
+    if (window.OnyxSettingsStore) OnyxSettingsStore.setWisp(wisp).catch(() => {});
+    OnyxTransportManager.apply(wisp).catch(error => console.warn('WebSocket transport unavailable:', error));
     await OnyxLauncher.connectWorker();
     // Do not loop forever if a stale worker or broken deployment returns this
     // bootstrap page again after the handshake.

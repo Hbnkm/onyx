@@ -19,7 +19,7 @@
   const $ = id => document.getElementById(id);
   let probe, probeTimer, probeVersion = 0;
   function save() { try { localStorage.setItem(key, JSON.stringify(settings)); return true; } catch { $('wispError').textContent = 'Settings could not be saved. Check your browser storage permissions.'; return false; } }
-  function updateTransport() { if (!window.OnyxTransportManager) return; window.OnyxTransportManager.apply(settings.wisp).catch(error => { console.error('Unable to configure transport:', error); $('wispError').textContent = 'Transport configuration failed: ' + error.message; }); }
+  function updateTransport() { if (window.OnyxSettingsStore) window.OnyxSettingsStore.setWisp(settings.wisp).then(() => navigator.serviceWorker?.controller?.postMessage({ type: 'onyx-settings-updated', wisp: settings.wisp })).catch(error => console.warn('Could not sync Wisp settings:', error)); if (!window.OnyxTransportManager) return; window.OnyxTransportManager.apply(settings.wisp).catch(error => { console.error('Unable to configure transport:', error); $('wispError').textContent = 'Transport configuration failed: ' + error.message; }); }
   function validWisp(value) { if (!value) return true; try { const u = new URL(value); return (u.protocol === 'wss:' || (u.protocol === 'ws:' && location.protocol !== 'https:')) && !u.username && !u.password && !u.hash; } catch { return false; } }
   function setStatus(state, text) { const el = $('wispStatus'); el.dataset.state = state; el.lastElementChild.textContent = text; }
   function stopProbe() { probeVersion++; clearTimeout(probeTimer); if (probe) { probe.onopen = probe.onerror = probe.onclose = null; probe.close(); probe = null; } }

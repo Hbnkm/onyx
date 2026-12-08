@@ -44,7 +44,18 @@
     const host = meta.url.hostname.toLowerCase();
     return (cookie.hostOnly ? host === cookie.domain : domainMatch(host, cookie.domain)) && pathMatch(meta.url.pathname || '/', cookie.path) && (cookie.expires === null || cookie.expires > Date.now());
   }
-  function construct(uv) {
+  function construct(uv, context) {
+    if (context === 'service') {
+      // A direct /service/ navigation may not have visited the launcher. Set up
+      // the page's WebSocket worker before UV's handler creates its BareClient.
+      const originalInject = uv.createHtmlInject;
+      uv.createHtmlInject = function (...args) {
+        const elements = originalInject.apply(this, args);
+        const handlerIndex = elements.findIndex(element => element.attrs?.some(attr => attr.name === 'src' && attr.value === uv.handlerScript));
+        if (handlerIndex >= 0) elements.splice(handlerIndex, 0, ...['/baremux/index.js', '/onyx.config.js', '/page-init.js'].map(src => ({ tagName: 'script', nodeName: 'script', childNodes: [], attrs: [{ name: 'src', value: src, skip: true }, { name: '__uv-script', value: '1', skip: true }] })));
+        return elements;
+      };
+    }
     const jar = uv.cookie;
     jar.validateCookie = validateCookie;
     jar.setCookies = (data, db, meta) => {

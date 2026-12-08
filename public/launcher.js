@@ -27,17 +27,10 @@
   }
   async function connectWorker() {
     await control();
-    await withTimeout(OnyxTransportManager.ready(), 'Bare-Mux did not become ready.');
-    // Give the SW its own port on the same named SharedWorker. A navigation in
-    // a fresh tab otherwise has no loaded document able to answer getPort.
-    const worker = new SharedWorker('/baremux/worker.js', 'bare-mux-worker');
-    const channel = new MessageChannel();
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { channel.port1.close(); reject(new Error('Proxy worker did not confirm its connection.')); }, 10000);
-      channel.port1.onmessage = event => { clearTimeout(timer); channel.port1.close(); event.data?.ok ? resolve() : reject(new Error('Proxy worker could not initialize.')); };
-      try { navigator.serviceWorker.controller.postMessage({ type: 'onyx-connect' }, [worker.port, channel.port2]); }
-      catch (error) { clearTimeout(timer); channel.port1.close(); reject(error); }
-    });
+    // HTTP requests are self-contained in the SW. Bare-Mux is only needed for
+    // page WebSockets, so a stalled or unavailable SharedWorker cannot block navigation.
+    try { await Promise.race([OnyxTransportManager.ready(), new Promise((_, reject) => setTimeout(() => reject(new Error('WebSocket transport is still starting.')), 3000))]); }
+    catch (error) { console.warn('Continuing with HTTP transport:', error); }
   }
   window.OnyxLauncher = { control, connectWorker };
 })();
