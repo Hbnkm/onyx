@@ -1,5 +1,6 @@
 import { validTarget } from './proxy.js';
 import setCookieParser from 'set-cookie-parser';
+import { prepareHeaders } from '../public/baremux/headers.mjs';
 export const config = { runtime: 'edge' };
 const prohibited = new Set(['host', 'connection', 'content-length', 'transfer-encoding', 'accept-encoding']);
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS', 'access-control-allow-headers': '*', 'access-control-expose-headers': 'x-bare-status,x-bare-status-text,x-bare-headers' };
@@ -12,7 +13,7 @@ export default async function handler(request) {
   try { raw = JSON.parse(request.headers.get('x-bare-headers') || '{}'); if (!raw || Array.isArray(raw) || typeof raw !== 'object') throw 0; } catch { return error('Invalid X-Bare-Headers'); }
   const headers = new Headers();
   try {
-    for (const [key, value] of Object.entries(raw)) {
+    for (const [key, value] of Object.entries(prepareHeaders(target, raw))) {
       if (prohibited.has(key.toLowerCase()) || key.toLowerCase().startsWith('sec-')) continue;
       for (const item of Array.isArray(value) ? value : [value]) headers.append(key, String(item));
     }

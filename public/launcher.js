@@ -8,6 +8,13 @@
   }
   async function control() {
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are not supported in this browser.');
+    // Remove legacy nested proxy workers which can intercept /service/ before
+    // Onyx's root worker. Never unregister unrelated origin registrations.
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      const scope = new URL(registration.scope);
+      if (scope.origin === location.origin && scope.pathname.startsWith('/service/')) await registration.unregister();
+    }
     await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
     await withTimeout(navigator.serviceWorker.ready, 'Service worker failed to activate.');
     if (!navigator.serviceWorker.controller) await new Promise((resolve, reject) => {
