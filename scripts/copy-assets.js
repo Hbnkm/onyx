@@ -20,6 +20,9 @@ let handler = await readFile('node_modules/@titaniumnetwork-dev/ultraviolet/dist
 const marker = 'e=new m(A),c;h?';
 if (handler.split(marker).length !== 2) throw new Error('Unsupported Ultraviolet handler bundle');
 handler = handler.replace(marker, 'e=new m(A),c;typeof A.construct==="function"&&A.construct(e,h?"worker":"window");h?');
+const workerMarker = '"serviceWorker"in o.navigator&&delete o.Navigator.prototype.serviceWorker';
+if (handler.split(workerMarker).length !== 2) throw new Error('Unsupported Ultraviolet service worker hook');
+handler = handler.replace(workerMarker, '"serviceWorker"in o.navigator&&A.disableNestedServiceWorkers(o)');
 await writeFile('public/uv/uv.handler.js', handler);
 // UV 3.2.10 otherwise follows redirects inside BareClient before the worker can
 // persist their cookies and does not wait for IndexedDB writes. Fail the build

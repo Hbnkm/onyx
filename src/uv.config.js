@@ -73,10 +73,26 @@
     // UV uses this parser for its synchronous document.cookie fast path.
     jar.setCookie = input => { const cookie = parseCookie(input, uv.meta.url); return cookie ? [cookie] : [{ name: '', value: '', domain: '', path: '/', onyxVersion: 0 }]; };
   }
+  // UV executes this inside proxied windows only, after its own Bare-Mux
+  // listener has captured the real container. Never alter Onyx's launcher.
+  function disableNestedServiceWorkers(win) {
+    if (!win.navigator || !('serviceWorker' in win.navigator)) return;
+    const noop = () => {};
+    const inertRegistration = { active: null, waiting: null, installing: null, scope: '', unregister: async () => false, update: async () => {}, addEventListener: noop, removeEventListener: noop };
+    const blocked = {
+      controller: null, ready: Promise.resolve(inertRegistration),
+      register: () => Promise.reject(new win.DOMException('Service worker registration is disabled inside proxied pages.', 'NotSupportedError')),
+      getRegistration: () => Promise.resolve(undefined),
+      getRegistrations: () => Promise.resolve([]),
+      addEventListener: noop, removeEventListener: noop, dispatchEvent: () => true,
+      onmessage: null, onmessageerror: null, oncontrollerchange: null,
+    };
+    Object.defineProperty(win.navigator, 'serviceWorker', { configurable: true, value: blocked });
+  }
   root.OnyxCookieHooks = { construct, parseCookie, validateCookie };
   root.__uv$config = {
     prefix: '/service/', encodeUrl: Ultraviolet.codec.xor.encode, decodeUrl: Ultraviolet.codec.xor.decode,
     handler: '/uv/uv.handler.js', client: '/uv/uv.client.js', bundle: '/uv/uv.bundle.js',
-    config: '/uv/uv.config.js', sw: '/uv/uv.sw.js', construct,
+    config: '/uv/uv.config.js', sw: '/uv/uv.sw.js', construct, disableNestedServiceWorkers,
   };
 })(self);

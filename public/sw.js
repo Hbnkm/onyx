@@ -1,4 +1,6 @@
-importScripts('/uv/uv.bundle.js', '/uv/uv.config.js', '/uv/uv.sw.js');
+// Changing this version forces a service-worker update, including imported UV assets.
+const ONYX_WORKER_VERSION = '2026-12-08-youtube-1';
+importScripts(...['/uv/uv.bundle.js', '/uv/uv.config.js', '/uv/uv.sw.js'].map(url => `${url}?v=${ONYX_WORKER_VERSION}`));
 const uv = new UVServiceWorker();
 let transportReady = false;
 // Bare-Mux broadcasts this when its SharedWorker restarts. Require a fresh
